@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="サ活レポート">
+<title>サ活レポート画像ジェネレーター v8</title>
+<style>
+  :root{
+    --ac:#5830b4;
+    --ac2:#3a1a8c;
+    --ga:#1a8c5a;
+    --tx:#1a0a40;
+    --mt:#6050a0;
+    --bd:rgba(108,63,191,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(135deg,#ede8ff 0%,#f0f8ff 50%,#e8f8f0 100%);
+    color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    padding:12px 12px 48px;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:12px 16px;
+    background:rgba(255,255,255,.85);
+    backdrop-filter:blur(8px);
+    border:1.5px solid var(--bd);
+    border-radius:16px;
+    margin-bottom:14px;
+    box-shadow:0 2px 12px rgba(108,63,191,.07);
+  }
+  .subttl{font-size:10px;letter-spacing:.12em;color:var(--mt);font-weight:700;}
+  h1{margin:2px 0 0;font-size:20px;color:var(--ac);line-height:1.2;}
+  .badge{
+    font-size:10px;color:var(--ga);
+    background:rgba(26,140,90,.1);
+    border:1px solid rgba(26,140,90,.3);
+    border-radius:8px;padding:4px 9px;font-weight:700;
+  }
+  .grid{
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+  .left{flex:1 1 340px;display:flex;flex-direction:column;gap:12px;min-width:0;}
+  .right{flex:0 0 auto;width:100%;max-width:360px;margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:center;}
+  .card{
+    background:#fff;
+    border:1.5px solid var(--bd);
+    border-radius:16px;
+    padding:14px;
+    box-shadow:0 2px 12px rgba(108,63,191,.06);
+  }
+  .card-title{
+    font-size:11px;letter-spacing:.08em;color:var(--ac);
+    font-weight:700;margin-bottom:8px;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+  }
+  .mini-btn{
+    font-size:10px;font-weight:700;color:var(--ac);
+    background:rgba(88,48,180,.08);
+    border:1px solid var(--bd);
+    border-radius:6px;padding:3px 8px;cursor:pointer;
+  }
+  textarea{
+    width:100%;height:190px;
+    border:1.5px solid var(--bd);
+    border-radius:10px;
+    background:#faf8ff;
+    color:var(--tx);
+    padding:10px 12px;
+    font-size:12px;line-height:1.65;
+    resize:vertical;outline:none;
+    font-family:ui-monospace,SFMono-Regular,Menlo,"Hiragino Sans",monospace;
+  }
+  textarea:focus,input:focus,select:focus{border-color:var(--ac);}
+  .chart-tabs{display:flex;gap:8px;}
+  .tab{
+    flex:1;padding:10px 8px;border-radius:10px;cursor:pointer;
+    border:1.5px solid var(--bd);background:#fff;color:var(--mt);
+    font-size:12px;font-weight:700;text-align:center;transition:.15s;
+  }
+  .tab.active{
+    border:2px solid var(--ac);
+    background:rgba(88,48,180,.08);
+    color:var(--ac);
+  }
+  .btn-primary{
+    width:100%;padding:14px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,var(--ac),var(--ac2));
+    color:#fff;font-size:15px;font-weight:700;cursor:pointer;
+    box-shadow:0 5px 18px rgba(88,48,180,.28);
+  }
+  .btn-save{
+    width:100%;padding:14px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,var(--ga),#0d5c38);
+    color:#fff;font-size:14px;font-weight:700;cursor:pointer;
+    box-shadow:0 5px 16px rgba(26,140,90,.26);
+  }
+  .btn-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;}
+  .btn-sub{
+    padding:10px 6px;border-radius:10px;
+    border:1.5px solid var(--bd);background:#fff;
+    color:var(--tx);font-size:11px;font-weight:700;cursor:pointer;
+  }
+  .err{
+    padding:10px 12px;border-radius:10px;
+    background:#fef2f2;border:1.5px solid #fecaca;
+    color:#b91c1c;font-size:12px;font-weight:700;
+  }
+  .warn{
+    padding:9px 12px;border-radius:10px;
+    background:#fffbeb;border:1.5px solid #fde68a;
+    color:#92400e;font-size:11px;line-height:1.5;
+  }
+  .msg{
+    width:100%;
+    padding:9px 12px;border-radius:10px;
+    background:#f0fdf4;border:1.5px solid #bbf7d0;
+    color:#166534;font-size:11px;font-weight:700;line-height:1.5;
+    text-align:center;
+  }
+  .msg.warnmsg{background:#fffbeb;border-color:#fde68a;color:#92400e;}
+  .form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .field{display:flex;flex-direction:column;gap:3px;}
+  .field.full{grid-column:1 / -1;}
+  .field label{font-size:10px;color:var(--mt);font-weight:700;}
+  .field input,.field select{
+    width:100%;
+    padding:7px 8px;
+    border:1.5px solid var(--bd);
+    border-radius:8px;
+    font-size:12px;
+    color:var(--tx);
+    background:#faf8ff;
+    outline:none;
+  }
+  .phone{
+    width:100%;max-width:344px;
+    background:linear-gradient(160deg,#2a2040,#1a1a30);
+    border-radius:36px;padding:12px;
+    box-shadow:0 20px 50px rgba(0,0,0,.26);
+  }
+  .notch{
+    width:80px;height:6px;border-radius:3px;
+    background:rgba(255,255,255,.12);
+    margin:0 auto 8px;
+  }
+  .screen{
+    width:100%;border-radius:24px;overflow:hidden;
+    background:#f5f3ff;min-height:420px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #previewImg{
+    width:100%;display:none;
+    -webkit-touch-callout:default;
+    user-select:auto;
+  }
+  .placeholder{
+    padding:48px 20px;text-align:center;
+    color:var(--mt);font-size:12px;line-height:1.9;font-weight:700;
+  }
+  .hint{
+    font-size:11px;color:#4a3a70;text-align:center;
+    line-height:1.6;
+    background:rgba(255,255,255,.72);
+    border:1px solid var(--bd);
+    border-radius:10px;padding:8px 10px;width:100%;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="subttl">SAUNA REPORT GENERATOR v8 · PURE CANVAS</div>
+      <h1>サ活レポート画像ジェネレーター</h1>
+    </div>
+    <div class="badge">CDN不要・オフラインOK・PNG直描画</div>
+  </header>
+
+  <div class="grid">
+    <!-- 左パネル -->
+    <div class="left">
+      <div class="card">
+        <div class="card-title">
+          <span>① サ活レポートテキストを貼り付け</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="mini-btn" id="btnSample">サンプル読込</button>
+            <button type="button" class="mini-btn" id="btnClear">クリア</button>
+          </div>
+        </div>
+        <textarea id="inputText" placeholder="Geminiの「sauna-report-generator」スキルが出力したテキストをそのまま貼り付けてください。&#10;&#10;line [82, 95, 118, 142, 156, 112, 76, 68]&#10;サ活レポート：神徳温泉・旭区&#10;施設環境：サウナ室 90℃ / 水風呂 15℃ / 外気浴 外気温 14℃"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>② カードデザインを選択</span></div>
+        <div class="chart-tabs">
+          <button type="button" class="tab active" data-chart="parabola">心拍数グラフ（和モダン）</button>
+          <button type="button" class="tab" data-chart="radar">レーダーチャート（パープル）</button>
+        </div>
+      </div>
+
+      <div id="errBox" class="err" style="display:none;"></div>
+      <div id="warnBox" class="warn" style="display:none;"></div>
+
+      <button type="button" class="btn-primary" id="btnGenerate">レポート画像を生成する</button>
+
+      <!-- チェック・手直しパネル -->
+      <div class="card" id="editPanel" style="display:none;">
+        <div class="card-title">
+          <span>③ 読み取り結果チェック・手直し</span>
+          <button type="button" class="mini-btn" id="btnApplyEdit">修正を画像に反映</button>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>施設名</label><input id="fFacility"></div>
+          <div class="field"><label>地域</label><input id="fLocation"></div>
+          <div class="field"><label>日付</label><input id="fDate" placeholder="2026年12月31日"></div>
+          <div class="field"><label>時間</label><input id="fTime" placeholder="08:00〜09:10"></div>
+          <div class="field"><label>対象セット</label><input id="fSet" placeholder="3セット目"></div>
+          <div class="field"><label>休憩種別</label>
+            <select id="fRestType">
+              <option value="外気浴">外気浴</option>
+              <option value="内気浴">内気浴</option>
+              <option value="休憩">休憩</option>
+            </select>
+          </div>
+          <div class="field"><label>ととのい指数 (pt)</label><input id="fTotonoi" type="number" min="0" max="100"></div>
+          <div class="field"><label>評価ラベル</label><input id="fLabel" placeholder="EXCELLENT"></div>
+          <div class="field"><label>安全サ活度 (pt)</label><input id="fSafety" type="number" min="0" max="100"></div>
+          <div class="field"><label>熱中症スコア (pt)</label><input id="fHeat" type="number" min="0" max="100"></div>
+          <div class="field"><label>熱中症の種別</label>
+            <select id="fHeatMode">
+              <option value="safe">安全度（高いほど良い）</option>
+              <option value="risk">警戒度（低いほど良い）</option>
+            </select>
+          </div>
+          <div class="field"><label>自己評価 (0〜5)</label><input id="fSelf" type="number" step="0.5" min="0" max="5"></div>
+          <div class="field"><label>最大心拍 (bpm)</label><input id="fMaxBpm" type="number" min="40" max="230"></div>
+          <div class="field"><label>最小心拍 (bpm)</label><input id="fMinBpm" type="number" min="30" max="180"></div>
+          <div class="field"><label>サウナ温度 (℃)</label><input id="fSaunaTemp" type="number" min="40" max="140"></div>
+          <div class="field"><label>サウナ時間 (分)</label><input id="fSaunaMin" type="number" step="0.5" min="0" max="60"></div>
+          <div class="field"><label>水風呂温度 (℃)</label><input id="fWaterTemp" type="number" step="0.5" min="0" max="40"></div>
+          <div class="field"><label>水風呂時間 (分)</label><input id="fWaterMin" type="number" step="0.5" min="0" max="30"></div>
+          <div class="field"><label>外気/室温 (℃)</label><input id="fRestTemp" type="number" step="0.5" min="-15" max="45" placeholder="未記載なら空欄"></div>
+          <div class="field"><label>休憩時間 (分)</label><input id="fRestMin" type="number" step="0.5" min="0" max="60"></div>
+          <div class="field"><label>EAA (ml)</label><input id="fEaa" type="number" min="0" max="3000"></div>
+          <div class="field"><label>イオンW (ml)</label><input id="fIon" type="number" min="0" max="3000"></div>
+          <div class="field"><label>ミネラルW (ml)</label><input id="fMineral" type="number" min="0" max="3000"></div>
+          <div class="field"><label>事前トレ最大 (bpm)</label><input id="fGymMax" type="number" min="0" max="230"></div>
+          <div class="field full"><label>コメント / 総評（和モダン版の下部に表示）</label><input id="fAdvice"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右プレビュー -->
+    <div class="right">
+      <div class="card-title" style="width:100%;max-width:344px;margin-bottom:0;">
+        <span>プレビュー（1170×2532px PNG）</span>
+        <span id="arrayInfo" style="font-size:10px;color:var(--mt);"></span>
+      </div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div id="placeholder" class="placeholder">テキストを貼り付けて<br>「レポート画像を生成する」を<br>押してください</div>
+          <img id="previewImg" alt="サ活レポート画像">
+        </div>
+      </div>
+
+      <div id="saveArea" style="display:none;width:100%;max-width:344px;flex-direction:column;gap:8px;">
+        <div class="hint">iPhoneは上の画像を<strong>長押し →「“写真”に保存」</strong>が最も確実です</div>
+        <button type="button" class="btn-save" id="btnDownload">PNG画像として保存</button>
+        <div class="btn-row">
+          <button type="button" class="btn-sub" id="btnShare">SNS / LINE共有</button>
+          <button type="button" class="btn-sub" id="btnCopy">画像をコピー</button>
+          <button type="button" class="btn-sub" id="btnOpen">画像を別タブ表示</button>
+        </div>
+        <div id="statusMsg" class="msg" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const WARM = "#c8735a", COOL = "#5b8fa8", REST_I = "#7c4dcc", REST_O = "#4a8c66";
+  const VPUR = "#6c3fbf", VCYA = "#0088bb", VGRN = "#00aa6e", VAMB = "#cc8800";
+
+  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+  const toNumOrNull = (val) => {
+    if (val === "" || val === null || val === undefined) return null;
+    const n = parseFloat(val);
+    return Number.isNaN(n) ? null : n;
+  };
+  const safeFilename = (s) =>
+    (s || "sauna").replace(/[\\/:*?"<>|\s\u{1F300}-\u{1FAFF}\u200D\uFE0F]+/gu, "_").replace(/^_+|_+$/g, "") || "sauna";
+
+  function parseDurationMin(seg) {
+    if (!seg) return null;
+    const m = seg.match(/約?\s*(\d+(?:\.\d+)?)\s*(分間?|秒)/);
+    if (!m) return null;
+    const val = parseFloat(m[1]);
+    return m[2].startsWith("秒") ? +(val / 60).toFixed(1) : val;
+  }
+
+  function parseSaunaTemp(text) {
+    const m = text.match(/サウナ(?:室)?[^\n℃]{0,20}?(\d{2,3})\s*℃/);
+    if (m && !/水風呂|外気|内気/.test(m[0])) {
+      const v = parseFloat(m[1]);
+      if (v >= 50 && v <= 130) return v;
+    }
+    const temps = [...text.matchAll(/(\d{2,3})\s*℃/g)]
+      .map(x => parseFloat(x[1]))
+      .filter(v => v >= 55 && v <= 130);
+    return temps.length > 0 ? Math.max(...temps) : null;
+  }
+
+  function parseWaterTemp(text) {
+    const m = text.match(/水風呂[^\n℃]{0,15}?(\d{1,2}(?:\.\d+)?)\s*℃/);
+    if (m) {
+      const v = parseFloat(m[1]);
+      if (v >= 0 && v <= 35) return v;
+    }
+    return null;
+  }
+
+  function parseRestTemp(text) {
+    const inRange = (v) => !Number.isNaN(v) && v >= -15 && v <= 45;
+    // 1) 施設環境 / 推察気温ラインをスラッシュ等で分割してサウナ・水風呂を完全除外
+    const envLines = text.match(/(?:施設環境|推察気温)[^\n]*/g) || [];
+    for (const line of envLines) {
+      const parts = line.split(/[\/／,、()（）]/);
+      for (const part of parts) {
+        if (/サウナ|水風呂/.test(part)) continue;
+        if (/未記載/.test(part) && /外気|内気|室温|気温|休憩/.test(part)) return null;
+        if (/外気|内気|室温|気温|休憩/.test(part)) {
+          const tm = part.match(/(-?\d{1,2}(?:\.\d+)?)\s*℃/);
+          if (tm) {
+            const v = parseFloat(tm[1]);
+            if (inRange(v)) return v;
+          }
+        }
+      }
+    }
+    // 2) 明示ラベル
+    const explicit = text.match(/(?:室温|外気温)\s*[：:は約]?\s*(-?\d{1,2}(?:\.\d+)?)\s*℃/);
+    if (explicit) {
+      const v = parseFloat(explicit[1]);
+      if (inRange(v)) return v;
+    }
+    // 3) 外気浴/内気浴の同一セグメント内
+    const restSeg = text.match(/(?:外気浴|内気浴)([^\/／\n、。]{0,16})/);
+    if (restSeg && !/サウナ|水風呂|未記載/.test(restSeg[1])) {
+      const tm = restSeg[1].match(/(-?\d{1,2}(?:\.\d+)?)\s*℃/);
+      if (tm) {
+        const v = parseFloat(tm[1]);
+        if (inRange(v)) return v;
+      }
+    }
+    return null;
+  }
+
+  function parseSelfScore(text) {
+    const lineMatch = text.match(/(?:ととのい)?自己評価[^\n]*/);
+    if (!lineMatch) return null;
+    const after = lineMatch[0].replace(/^.*?(?:ととのい)?自己評価[：:\s]*/, "");
+    if (/未記載/.test(after)) return null;
+    // 数値併記優先: 例 ★★★★☆ 4.0/5 / 4.5 / ★4.5
+    const slashMatch = after.match(/(\d(?:\.\d+)?)\s*\/\s*5/);
+    if (slashMatch) return clamp(parseFloat(slashMatch[1]), 0, 5);
+    const starGroup = after.match(/[★⭐☆]+/);
+    const leadingNum = after.match(/^[★⭐]?\s*(\d(?:\.\d+)?)\s*(?:点|$|\s)/);
+    if (leadingNum && (!starGroup || starGroup[0].length <= 1)) {
+      const v = parseFloat(leadingNum[1]);
+      if (v >= 0 && v <= 5) return v;
+    }
+    if (starGroup) {
+      // ☆は空星（0点）
+      const full = (starGroup[0].match(/[★⭐]/g) || []).length;
+      if (full > 0) return clamp(full, 0, 5);
+    }
+    return null;
+  }
+
+  function parseReport(text) {
+    if (/function\s+parse\s*\(|export\s+default\s+function|useState\(/.test(text)) {
+      throw new Error("プログラムのソースコードが貼り付けられています。サ活レポートのテキストを貼り付けてください。");
+    }
+    const num = (pats, fb = null) => {
+      for (const p of pats) {
+        const m = text.match(p);
+        if (m) return parseFloat(m[1]);
+      }
+      return fb;
+    };
+    const str = (pats, fb = "") => {
+      for (const p of pats) {
+        const m = text.match(p);
+        if (m) return (m[1] || "").trim();
+      }
+      return fb;
+    };
+
+    // 実測心拍配列
+    let hrSeries = [];
+    const lineArr = text.match(/line\s*\[([\d\s,\.]+)\]/i);
+    if (lineArr) {
+      hrSeries = lineArr[1]
+        .split(",")
+        .map(s => parseFloat(s.trim()))
+        .filter(v => !Number.isNaN(v) && v >= 30 && v <= 230);
+    }
+
+    // 最大・最小心拍数
+    let maxBpm = null, minBpm = null;
+    const pairSlash = text.match(/最大\s*\/\s*最小(?:心拍数)?[：:\s]*(\d{2,3})\s*\/\s*(\d{2,3})\s*bpm/i);
+    if (pairSlash) {
+      maxBpm = parseFloat(pairSlash[1]);
+      minBpm = parseFloat(pairSlash[2]);
+    } else {
+      const pairSimple = text.match(/(\d{2,3})\s*bpm\s*\/\s*(\d{2,3})\s*bpm/i);
+      if (pairSimple) {
+        maxBpm = parseFloat(pairSimple[1]);
+        minBpm = parseFloat(pairSimple[2]);
+      } else {
+        maxBpm = num([/最大(?:心拍数)?[^\d\n]{0,8}(\d{2,3})\s*bpm/i]);
+        minBpm = num([/最小(?:心拍数)?[^\d\n]{0,8}(\d{2,3})\s*bpm/i]);
+      }
+    }
+    if (hrSeries.length >= 2) {
+      if (maxBpm === null) maxBpm = Math.max(...hrSeries);
+      if (minBpm === null) minBpm = Math.min(...hrSeries);
+    }
+
+    // 施設名・地域
+    let facility = str([
+      /サ活レポート[：:\s]*([^\s・\n\/（(]+)/,
+      /([^\s\n:：・（(]+?(?:温泉|湯〜トピア|スパリゾート|健康ランド|サウナ|銭湯))/
+    ], "サウナ施設");
+    facility = facility.replace(/[\u{1F300}-\u{1FAFF}\u200D\uFE0F]/gu, "").trim() || "サウナ施設";
+
+    const location = str([
+      /サ活レポート[：:][^\n]*?・([一-龥ぁ-んァ-ヶ]{1,6}(?:市|区|町|村))/,
+      /サ活レポート[：:][^\n]*?・([一-龥ぁ-んァ-ヶ]{1,6})(?=\s|$|🧖)/,
+      /([一-龥ぁ-んァ-ヶ]{2,6}(?:市|区|町|村))/
+    ], "");
+
+    // 日付・時間・対象セット
+    let date = str([/(\d{4}年\d{1,2}月\d{1,2}日)/], "");
+    if (!date) {
+      const slashD = text.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+      if (slashD) date = `${slashD[1]}年${parseInt(slashD[2], 10)}月${parseInt(slashD[3], 10)}日`;
+    }
+    const time = str([
+      /訪問日時[：:\s]*\d{4}[年\/]\d{1,2}[月\/]\d{1,2}日?\s*((?:午前|午後)?\d{1,2}[:：時]\d{0,2}(?:[〜~\-–—]\d{1,2}[:：時]\d{0,2})?)/,
+      /title[^\n]*?\(\d{4}\/\d{1,2}\/\d{1,2}\s+(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})/i,
+      /((?:午前|午後)?\d{1,2}[時:：]\d{0,2}頃?)/
+    ], "");
+    const setLabel = str([/対象[：:]\s*(\d+\s*セット目)/, /(\d+\s*セット目)/], "");
+
+    // スコア（絵文字を必須にして誤取得を防止）
+    const totonoiScore = num([/ととのい指数[^\d\n]{0,12}(\d{1,3})\s*pt/i, /🎯\s*(\d{1,3})\s*pt/i]);
+    const safetyScore = num([/安全サ活度[^\d\n]{0,8}(\d{1,3})\s*pt/i, /🛡️\s*(\d{1,3})\s*pt/i]);
+
+    let heatstrokeRaw = null, heatstrokeMode = "safe";
+    const anzen = text.match(/熱中症安全度[^\d\n]{0,8}(\d{1,3})\s*pt/i);
+    const keikai = text.match(/熱中症(?:警戒度|リスク)[^\d\n]{0,8}(\d{1,3})\s*pt/i);
+    if (anzen) {
+      heatstrokeRaw = clamp(parseFloat(anzen[1]), 0, 100);
+      heatstrokeMode = "safe";
+    } else if (keikai) {
+      heatstrokeRaw = clamp(parseFloat(keikai[1]), 0, 100);
+      heatstrokeMode = "risk";
+    }
+
+    const selfScore = parseSelfScore(text);
+
+    // フェーズ時間
+    const saunaSeg = text.match(/サウナ(?:フェーズ|室)?[^\n]{0,22}/);
+    const waterSeg = text.match(/水風呂(?:フェーズ)?[^\n]{0,22}/);
+    const restSeg = text.match(/(?:外気浴|内気浴|休憩)(?:フェーズ)?[^\n]{0,22}/);
+
+    const restType = text.includes("内気浴") ? "内気浴" : text.includes("外気浴") ? "外気浴" : "休憩";
+
+    const eaa = num([/EAA[^\d\n]{0,12}(\d{2,4})\s*ml/i], 0);
+    const ionWater = num([/イオンウォーター[^\d\n]{0,12}(\d{2,4})\s*ml/], 0);
+    const mineral = num([/ミネラルウォーター[^\d\n]{0,12}(\d{2,4})\s*ml/], 0);
+    const hydTotal = (eaa + ionWater + mineral) || num([/(?:合計|計)\s*(\d{2,4})\s*ml/], 0);
+
+    const nextAdvice = str([
+      /次回へのアドバイス[\s\S]*?\d+\.\s*([^。\n]{8,100})/,
+      /データからの総評[：:\s]*\n?\s*([^\n]{8,100})/
+    ], "水分補給と休憩リズムを保ち、次のセッションも安全に楽しみましょう。");
+
+    const warnings = [];
+    const restTemp = parseRestTemp(text);
+    if (totonoiScore === null) warnings.push("ととのい指数");
+    if (maxBpm === null || minBpm === null) warnings.push("最大/最小心拍数");
+    if (selfScore === null) warnings.push("自己評価");
+    if (restTemp === null) warnings.push("外気/室温（未記載）");
+
+    return {
+      facility,
+      location,
+      date,
+      time,
+      setLabel,
+      restType,
+      restTemp,
+      saunaTemp: parseSaunaTemp(text),
+      waterTemp: parseWaterTemp(text),
+      saunaMin: parseDurationMin(saunaSeg ? saunaSeg[0] : ""),
+      waterMin: parseDurationMin(waterSeg ? waterSeg[0] : ""),
+      restMin: parseDurationMin(restSeg ? restSeg[0] : ""),
+      totonoiScore: totonoiScore !== null ? clamp(totonoiScore, 0, 100) : null,
+      safetyScore: safetyScore !== null ? clamp(safetyScore, 0, 100) : null,
+      heatstrokeRaw,
+      heatstrokeMode,
+      selfScore,
+      maxBpm,
+      minBpm,
+      hrSeries,
+      eaa,
+      ionWater,
+      mineral,
+      hydTotal,
+      gymMaxBpm: num([/事前トレ最大心拍数[：:\s]*(\d{2,3})\s*bpm/i, /事前[^\n]{0,14}最大[^\d\n]{0,8}(\d{2,3})\s*bpm/i], 0),
+      excellentLabel: str([/\[\s*([A-Z]+)\s*\]/], "ANALYZED"),
+      nextAdvice,
+      warnings
+    };
+  }
+
+  /* ── Canvas 描画 ─────────────────────────────────────────────────── */
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+    let line = "", cy = y, count = 0;
+    for (let i = 0; i < text.length; i++) {
+      const test = line + text[i];
+      if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+        count++;
+        if (count >= maxLines) {
+          ctx.fillText(line.slice(0, -1) + "…", x, cy);
+          return;
+        }
+        ctx.fillText(line, x, cy);
+        line = text[i];
+        cy += lineHeight;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, cy);
+  }
+
+  const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",-apple-system,sans-serif';
+  const MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+
+  function drawParabolaCard(ctx, d) {
+    const amp = d.maxBpm !== null && d.minBpm !== null ? d.maxBpm - d.minBpm : null;
+    const rc = d.restType.includes("内") ? REST_I : REST_O;
+    const heatSafe = d.heatstrokeRaw !== null ? (d.heatstrokeMode === "risk" ? clamp(100 - d.heatstrokeRaw, 0, 100) : d.heatstrokeRaw) : null;
+
+    ctx.fillStyle = "#faf6f1";
+    ctx.fillRect(0, 0, 390, 844);
+
+    // ヘッダー
+    const hg = ctx.createLinearGradient(0, 0, 390, 106);
+    hg.addColorStop(0, "#1a1a2e");
+    hg.addColorStop(1, "#3a2850");
+    ctx.fillStyle = hg;
+    ctx.fillRect(0, 0, 390, 106);
+
+    const badgeText = `${d.date || "日付未記載"} ${d.time}${d.setLabel ? " / " + d.setLabel : ""}`.trim();
+    ctx.font = `600 9px ${MONO}`;
+    const bw = Math.min(ctx.measureText(badgeText).width + 20, 350);
+    rr(ctx, 20, 14, bw, 20, 10);
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.24)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#f5ede4";
+    ctx.textAlign = "left";
+    ctx.fillText(badgeText, 30, 27, 330);
+
+    ctx.font = `700 19px ${FONT}`;
+    ctx.fillStyle = "#f5ede4";
+    ctx.fillText("サ活 心拍数レポート", 20, 62);
+
+    ctx.font = `500 9.5px ${MONO}`;
+    ctx.fillStyle = "rgba(245,237,228,0.78)";
+    ctx.fillText(`${d.facility}${d.location ? "・" + d.location : ""} ／ ${d.restType} ${d.restTemp !== null ? d.restTemp + "℃" : "—℃"}`, 20, 84, 350);
+
+    // KPIバー
+    ctx.fillStyle = "#faf6f1";
+    ctx.fillRect(0, 106, 390, 84);
+    ctx.strokeStyle = "#ebe2d8";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, 190); ctx.lineTo(390, 190); ctx.stroke();
+
+    rr(ctx, 14, 116, 108, 64, 10);
+    const kg = ctx.createLinearGradient(14, 116, 122, 180);
+    kg.addColorStop(0, "#f3eaf8"); kg.addColorStop(1, "#ede0f5");
+    ctx.fillStyle = kg; ctx.fill();
+    ctx.strokeStyle = "rgba(150,80,200,0.35)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.font = `700 25px ${MONO}`; ctx.fillStyle = VPUR;
+    ctx.fillText(d.totonoiScore !== null ? `${d.totonoiScore}pt` : "—", 68, 144);
+    rr(ctx, 34, 149, 68, 13, 4);
+    ctx.fillStyle = "rgba(108,63,191,0.14)"; ctx.fill();
+    ctx.font = `700 7.5px ${MONO}`; ctx.fillStyle = VPUR;
+    ctx.fillText(d.excellentLabel, 68, 158.5);
+    ctx.font = `500 8.5px ${FONT}`; ctx.fillStyle = "rgba(44,31,26,0.72)";
+    ctx.fillText("ととのい指数", 68, 174);
+
+    const heatLbl = d.heatstrokeMode === "risk" ? "熱中症警戒↓" : "熱中症安全度";
+    const cols = [
+      [d.safetyScore !== null ? `${d.safetyScore}pt` : "—", "#1a6e9c", "安全サ活度"],
+      [d.heatstrokeRaw !== null ? `${d.heatstrokeRaw}pt` : "—", d.heatstrokeMode === "risk" ? "#a05030" : VGRN, heatLbl],
+      [d.selfScore !== null ? `★${d.selfScore}` : "—", "#2d7a52", "自己評価"]
+    ];
+    cols.forEach(([val, col, lbl], i) => {
+      const cx = 132 + i * 86;
+      ctx.strokeStyle = "#ebe2d8"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, 122); ctx.lineTo(cx, 174); ctx.stroke();
+      ctx.font = `700 18px ${MONO}`; ctx.fillStyle = col;
+      ctx.fillText(val, cx + 42, 149);
+      ctx.font = `500 8.5px ${FONT}`; ctx.fillStyle = "rgba(44,31,26,0.68)";
+      ctx.fillText(lbl, cx + 42, 169);
+    });
+
+    // グラフ領域
+    ctx.textAlign = "left";
+    ctx.font = `600 9.5px ${MONO}`;
+    ctx.fillStyle = "rgba(44,31,26,0.62)";
+    ctx.fillText(
+      d.hrSeries.length >= 3
+        ? `実測心拍数推移（TCX ${d.hrSeries.length}点 · ${d.restType}）`
+        : `心拍数推移イメージ（${d.restType}）`,
+      20, 210
+    );
+
+    const gx = 20, gy = 220, gw = 350, gh = 148;
+    rr(ctx, gx, gy, gw, gh, 8);
+    ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.strokeStyle = "#ebe2d8"; ctx.lineWidth = 1; ctx.stroke();
+
+    if (d.maxBpm !== null && d.minBpm !== null) {
+      const bMax = Math.max(d.maxBpm + 12, 165);
+      const bMin = Math.min(d.minBpm - 10, 58);
+      const span = Math.max(bMax - bMin, 10);
+      const toY = (b) => gy + gh - 16 - ((b - bMin) / span) * (gh - 34);
+
+      for (let i = 0; i <= 3; i++) {
+        const ly = gy + 18 + (i * (gh - 34)) / 3;
+        ctx.strokeStyle = "#e6ddd3"; ctx.lineWidth = 0.7;
+        ctx.setLineDash(i === 3 ? [] : [3, 3]);
+        ctx.beginPath(); ctx.moveTo(gx + 8, ly); ctx.lineTo(gx + gw - 30, ly); ctx.stroke();
+        ctx.setLineDash([]);
+        const lv = Math.round(bMax - (i * span) / 3);
+        ctx.font = `500 7.5px ${MONO}`; ctx.fillStyle = "rgba(44,31,26,0.48)";
+        ctx.textAlign = "right";
+        ctx.fillText(`${lv}`, gx + gw - 6, ly + 3);
+      }
+
+      if (d.hrSeries.length >= 3) {
+        const plotW = gw - 42;
+        const pts = d.hrSeries.map((v, i) => [gx + 10 + (i / (d.hrSeries.length - 1)) * plotW, toY(v)]);
+        const ag = ctx.createLinearGradient(0, gy, 0, gy + gh);
+        ag.addColorStop(0, "rgba(200,115,90,0.3)");
+        ag.addColorStop(1, "rgba(124,77,204,0.04)");
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], gy + gh - 16);
+        pts.forEach(([px, py]) => ctx.lineTo(px, py));
+        ctx.lineTo(pts[pts.length - 1][0], gy + gh - 16);
+        ctx.closePath();
+        ctx.fillStyle = ag; ctx.fill();
+
+        ctx.beginPath();
+        pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.strokeStyle = "#2c1f1a"; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+
+        let maxIdx = 0, minIdx = 0;
+        d.hrSeries.forEach((v, i) => {
+          if (v > d.hrSeries[maxIdx]) maxIdx = i;
+          if (v < d.hrSeries[minIdx]) minIdx = i;
+        });
+        const [mx, my] = pts[maxIdx];
+        const [nx, ny] = pts[minIdx];
+        ctx.fillStyle = WARM; ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = rc; ctx.beginPath(); ctx.arc(nx, ny, 4.5, 0, Math.PI * 2); ctx.fill();
+
+        const mLabelX = clamp(mx, gx + 36, gx + gw - 62);
+        rr(ctx, mLabelX - 28, Math.max(my - 23, gy + 3), 56, 16, 4);
+        ctx.fillStyle = WARM; ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = `700 9px ${MONO}`; ctx.textAlign = "center";
+        ctx.fillText(`${d.maxBpm} bpm`, mLabelX, Math.max(my - 12, gy + 14));
+
+        const nLabelX = clamp(nx, gx + 36, gx + gw - 62);
+        rr(ctx, nLabelX - 26, Math.min(ny + 7, gy + gh - 34), 52, 16, 4);
+        ctx.fillStyle = rc; ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.fillText(`${d.minBpm} bpm`, nLabelX, Math.min(ny + 18, gy + gh - 23));
+      } else {
+        const pY = toY(d.maxBpm), mY = toY(d.minBpm);
+        const sY = toY(d.minBpm + (d.maxBpm - d.minBpm) * 0.42);
+        ctx.beginPath();
+        ctx.moveTo(gx + 10, sY);
+        ctx.bezierCurveTo(gx + 70, sY - 6, gx + 135, pY + 26, gx + 178, pY);
+        ctx.bezierCurveTo(gx + 195, pY + 40, gx + 206, pY + 60, gx + 216, pY + 64);
+        ctx.bezierCurveTo(gx + 240, pY + 45, gx + 258, mY + 2, gx + 276, mY);
+        ctx.lineTo(gx + gw - 34, mY);
+        ctx.strokeStyle = "#2c1f1a"; ctx.lineWidth = 2.2; ctx.stroke();
+
+        ctx.fillStyle = WARM; ctx.beginPath(); ctx.arc(gx + 178, pY, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = rc; ctx.beginPath(); ctx.arc(gx + 276, mY, 4.5, 0, Math.PI * 2); ctx.fill();
+
+        rr(ctx, gx + 116, Math.max(pY - 21, gy + 3), 56, 16, 4);
+        ctx.fillStyle = WARM; ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = `700 9px ${MONO}`; ctx.textAlign = "center";
+        ctx.fillText(`${d.maxBpm} bpm`, gx + 144, Math.max(pY - 10, gy + 14));
+
+        rr(ctx, gx + 284, mY - 8, 52, 16, 4);
+        ctx.fillStyle = rc; ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.fillText(`${d.minBpm} bpm`, gx + 310, mY + 3);
+      }
+    } else {
+      ctx.textAlign = "center";
+      ctx.font = `600 11px ${FONT}`;
+      ctx.fillStyle = "#999";
+      ctx.fillText("心拍数データ未記載", gx + gw / 2, gy + gh / 2);
+    }
+
+    // 凡例
+    ctx.font = `500 9px ${MONO}`;
+    const legs = [
+      [WARM, `サウナ ${d.saunaTemp !== null ? d.saunaTemp + "℃" : "—℃"}`],
+      [COOL, `水風呂 ${d.waterTemp !== null ? d.waterTemp + "℃" : "—℃"}`],
+      [rc, `${d.restType} ${d.restTemp !== null ? d.restTemp + "℃" : "—℃"}`]
+    ];
+    legs.forEach(([c, l], i) => {
+      const lx = 74 + i * 120;
+      ctx.fillStyle = c; ctx.fillRect(lx - 42, 381, 8, 8);
+      ctx.fillStyle = "rgba(44,31,26,0.74)"; ctx.textAlign = "left";
+      ctx.fillText(l, lx - 30, 388.5);
+    });
+
+    // 振幅
+    rr(ctx, 14, 404, 362, 64, 10);
+    const bg = ctx.createLinearGradient(14, 404, 376, 468);
+    bg.addColorStop(0, "#fff8f5"); bg.addColorStop(1, "#fef0e8");
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = "rgba(200,115,90,0.34)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.font = `700 28px ${MONO}`; ctx.fillStyle = WARM;
+    ctx.fillText(amp !== null ? `${amp}` : "—", 54, 446);
+    ctx.textAlign = "left";
+    ctx.font = `700 11px ${FONT}`; ctx.fillStyle = "#2c1f1a";
+    ctx.fillText("bpm の心拍振幅", 96, 428);
+    ctx.font = `500 9.5px ${FONT}`; ctx.fillStyle = "rgba(44,31,26,0.74)";
+    ctx.fillText(`${d.maxBpm ?? "—"} bpm → ${d.minBpm ?? "—"} bpm（${d.restType}）`, 96, 444);
+    ctx.fillText("交感神経優位から深いリラックスへ移行", 96, 458);
+
+    // フェーズ表
+    rr(ctx, 14, 480, 362, 134, 11);
+    ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.strokeStyle = "#ebe2d8"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#ebe2d8";
+    rr(ctx, 14, 480, 362, 28, 8); ctx.fill();
+    ctx.fillRect(14, 496, 362, 12);
+
+    ctx.font = `600 9.5px ${MONO}`; ctx.fillStyle = "rgba(44,31,26,0.7)";
+    ctx.textAlign = "left";
+    ctx.fillText("フェーズ", 28, 498);
+    ctx.fillText("時間", 136, 498);
+    ctx.fillText("温度", 198, 498);
+    ctx.textAlign = "right";
+    ctx.fillText("心拍数", 362, 498);
+
+    const rows = [
+      [WARM, "サウナ", d.saunaMin !== null ? `約${d.saunaMin}分` : "—", d.saunaTemp !== null ? `${d.saunaTemp}℃` : "—", d.maxBpm !== null ? `最大 ${d.maxBpm} bpm` : "—", WARM],
+      [COOL, "水風呂", d.waterMin !== null ? `約${d.waterMin}分` : "—", d.waterTemp !== null ? `${d.waterTemp}℃` : "—", "▼ 急降下", COOL],
+      [rc, d.restType, d.restMin !== null ? `約${d.restMin}分` : "—", d.restTemp !== null ? `${d.restTemp}℃` : "—", d.minBpm !== null ? `最小 ${d.minBpm} bpm` : "—", rc]
+    ];
+    rows.forEach(([dc, ph, mn, tp, bp, bc], i) => {
+      const ry = 508 + i * 35;
+      if (i < 2) {
+        ctx.strokeStyle = "#ebe2d8"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(14, ry + 35); ctx.lineTo(376, ry + 35); ctx.stroke();
+      }
+      ctx.fillStyle = dc; ctx.beginPath(); ctx.arc(30, ry + 17.5, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.textAlign = "left"; ctx.font = `700 11px ${FONT}`; ctx.fillStyle = "#2c1f1a";
+      ctx.fillText(ph, 40, ry + 21);
+      ctx.font = `500 10.5px ${FONT}`; ctx.fillStyle = "rgba(44,31,26,0.7)";
+      ctx.fillText(mn, 136, ry + 21);
+      ctx.fillText(tp, 198, ry + 21);
+      ctx.textAlign = "right"; ctx.font = `700 11px ${MONO}`; ctx.fillStyle = bc;
+      ctx.fillText(bp, 362, ry + 21);
+    });
+
+    // 水分補給
+    let nextY = 628;
+    const hydItems = [[d.eaa, "EAA"], [d.ionWater, "イオンW"], [d.mineral, "ミネラルW"]].filter(([v]) => v > 0);
+    const hydTotal = d.hydTotal > 0 ? d.hydTotal : hydItems.reduce((a, [v]) => a + v, 0);
+    if (hydTotal > 0) {
+      rr(ctx, 14, nextY, 362, 82, 11);
+      ctx.fillStyle = "#eef7f3"; ctx.fill();
+      ctx.strokeStyle = "rgba(45,122,82,0.28)"; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.textAlign = "left"; ctx.font = `700 9px ${MONO}`; ctx.fillStyle = "#2d7a52";
+      ctx.fillText(`// 水分・栄養補給ログ（計 ${hydTotal}ml）`, 26, nextY + 18);
+      if (hydItems.length > 0) {
+        const tw = (338 - (hydItems.length - 1) * 8) / hydItems.length;
+        hydItems.forEach(([v, nm], i) => {
+          const ix = 26 + i * (tw + 8);
+          rr(ctx, ix, nextY + 26, tw, 46, 8);
+          ctx.fillStyle = "#fff"; ctx.fill();
+          ctx.strokeStyle = "rgba(45,122,82,0.2)"; ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.font = `600 8.5px ${FONT}`; ctx.fillStyle = "rgba(44,31,26,0.7)";
+          ctx.fillText(nm, ix + tw / 2, nextY + 44);
+          ctx.font = `700 12px ${MONO}`; ctx.fillStyle = "#2d7a52";
+          ctx.fillText(`${v}ml`, ix + tw / 2, nextY + 62);
+        });
+      }
+      nextY += 94;
+    }
+
+    // 総評・アドバイス
+    rr(ctx, 14, nextY, 362, 72, 11);
+    ctx.fillStyle = "#faf6f1"; ctx.fill();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = "rgba(44,31,26,0.22)"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.textAlign = "left"; ctx.font = `700 8.5px ${MONO}`; ctx.fillStyle = "rgba(44,31,26,0.6)";
+    ctx.fillText("// SESSION COMMENT", 26, nextY + 18);
+    ctx.font = `500 9.5px ${FONT}`; ctx.fillStyle = "rgba(44,31,26,0.78)";
+    wrapText(ctx, d.nextAdvice || "", 26, nextY + 34, 338, 14, 3);
+
+    // フッター
+    const fg = ctx.createLinearGradient(0, 808, 390, 844);
+    fg.addColorStop(0, "#1a1a2e"); fg.addColorStop(1, "#2e2040");
+    ctx.fillStyle = fg; ctx.fillRect(0, 808, 390, 36);
+    ctx.textAlign = "center"; ctx.font = `600 9px ${MONO}`;
+    ctx.fillStyle = "rgba(245,237,228,0.68)";
+    ctx.fillText(`${d.facility}${d.location ? " · " + d.location : ""} · SAUNA ANALYTICS`, 195, 830);
+    // suppress unused lint
+    void heatSafe;
+  }
+
+  function drawRadarCard(ctx, d) {
+    const amp = d.maxBpm !== null && d.minBpm !== null ? d.maxBpm - d.minBpm : null;
+    const heatSafe = d.heatstrokeRaw !== null ? (d.heatstrokeMode === "risk" ? clamp(100 - d.heatstrokeRaw, 0, 100) : d.heatstrokeRaw) : null;
+    const BG = "#f0eef8", DB = "rgba(108,63,191,0.2)", SUB = "#4a3a80", BODY = "#1a1030";
+
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, 390, 844);
+
+    // ヘッダー
+    const hg = ctx.createLinearGradient(0, 0, 390, 114);
+    hg.addColorStop(0, "#2a1a5e"); hg.addColorStop(1, "#4a3098");
+    ctx.fillStyle = hg; ctx.fillRect(0, 0, 390, 114);
+
+    rr(ctx, 20, 14, 128, 19, 5);
+    ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = "left"; ctx.font = `700 8.5px ${MONO}`; ctx.fillStyle = "#fff";
+    ctx.fillText("SESSION ANALYZED", 32, 26.5);
+
+    rr(ctx, 292, 14, 78, 19, 5);
+    ctx.fillStyle = "rgba(255,200,0,0.16)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,200,0,0.42)"; ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillStyle = "#ffd060";
+    ctx.fillText(d.excellentLabel, 331, 26.5);
+
+    ctx.textAlign = "left"; ctx.font = `700 22px ${FONT}`; ctx.fillStyle = "#fff";
+    ctx.fillText("サ活統計レポート", 20, 62);
+    ctx.font = `500 9.5px ${MONO}`; ctx.fillStyle = "#d4b8ff";
+    ctx.fillText(`${d.facility}${d.location ? "・" + d.location : ""}`, 20, 82, 350);
+    ctx.fillStyle = "#90e0ff";
+    ctx.fillText(`${d.date || "日付未記載"} ${d.time}${d.setLabel ? " / " + d.setLabel : ""} · ${d.restType}`, 20, 99, 350);
+
+    // KPIバー
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 114, 390, 68);
+    ctx.strokeStyle = DB; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, 182); ctx.lineTo(390, 182); ctx.stroke();
+
+    const heatLbl = d.heatstrokeMode === "risk" ? "熱中症警戒↓" : "熱中症安全度";
+    const kpis = [
+      [d.totonoiScore !== null ? `${d.totonoiScore}pt` : "—", VPUR, "ととのい指数"],
+      [d.safetyScore !== null ? `${d.safetyScore}pt` : "—", VCYA, "安全サ活度"],
+      [d.heatstrokeRaw !== null ? `${d.heatstrokeRaw}pt` : "—", d.heatstrokeMode === "risk" ? "#a05030" : VGRN, heatLbl],
+      [d.selfScore !== null ? `★${d.selfScore}` : "—", VAMB, "自己評価"]
+    ];
+    kpis.forEach(([val, col, lbl], i) => {
+      const cx = i * 97.5;
+      if (i > 0) {
+        ctx.strokeStyle = DB; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, 124); ctx.lineTo(cx, 172); ctx.stroke();
+      }
+      ctx.textAlign = "center";
+      ctx.font = `700 20px ${MONO}`; ctx.fillStyle = col;
+      ctx.fillText(val, cx + 48.75, 149);
+      ctx.font = `500 8.5px ${FONT}`; ctx.fillStyle = "rgba(42,26,94,0.68)";
+      ctx.fillText(lbl, cx + 48.75, 168);
+    });
+
+    // レーダー
+    ctx.textAlign = "left"; ctx.font = `700 9px ${MONO}`; ctx.fillStyle = SUB;
+    ctx.fillText("// パフォーマンス レーダー", 18, 202);
+
+    const CX = 195, CY = 326, R = 74;
+    const angles = [-90, -18, 54, 126, 198];
+    const rad = (deg) => (deg * Math.PI) / 180;
+    const vals = [
+      d.totonoiScore !== null ? clamp(d.totonoiScore / 100, 0, 1) : 0,
+      d.safetyScore !== null ? clamp(d.safetyScore / 100, 0, 1) : 0,
+      heatSafe !== null ? clamp(heatSafe / 100, 0, 1) : 0,
+      d.selfScore !== null ? clamp(d.selfScore / 5, 0, 1) : 0,
+      amp !== null ? clamp(amp / 100, 0, 1) : 0
+    ];
+    const dotC = [VPUR, VCYA, VGRN, VAMB, VCYA];
+    const labels = [
+      `ととのい ${d.totonoiScore ?? "—"}pt`,
+      `安全 ${d.safetyScore ?? "—"}pt`,
+      d.heatstrokeMode === "risk" ? `警戒 ${d.heatstrokeRaw ?? "—"}pt↓` : `熱中症安全 ${d.heatstrokeRaw ?? "—"}pt`,
+      d.selfScore !== null ? `自己評価 ★${d.selfScore}` : "自己評価 —",
+      `振幅 ${amp ?? "—"}bpm`
+    ];
+    const lOff = [[0, -17], [12, 3], [10, 16], [-10, 16], [-12, 3]];
+    const anchors = ["center", "left", "left", "right", "right"];
+
+    for (let lv = 1; lv <= 5; lv++) {
+      const rv = (R * lv) / 5;
+      ctx.beginPath();
+      angles.forEach((a, i) => {
+        const px = CX + rv * Math.cos(rad(a));
+        const py = CY + rv * Math.sin(rad(a));
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.strokeStyle = lv === 5 ? "rgba(100,60,180,0.48)" : "rgba(100,60,180,0.22)";
+      ctx.lineWidth = lv === 5 ? 1 : 0.6;
+      ctx.stroke();
+    }
+    angles.forEach(a => {
+      ctx.beginPath(); ctx.moveTo(CX, CY);
+      ctx.lineTo(CX + R * Math.cos(rad(a)), CY + R * Math.sin(rad(a)));
+      ctx.strokeStyle = "rgba(100,60,180,0.24)"; ctx.lineWidth = 0.6; ctx.stroke();
+    });
+
+    const pts = angles.map((a, i) => [CX + R * vals[i] * Math.cos(rad(a)), CY + R * vals[i] * Math.sin(rad(a))]);
+    const rg = ctx.createRadialGradient(CX, CY, 4, CX, CY, R);
+    rg.addColorStop(0, "rgba(108,63,191,0.34)");
+    rg.addColorStop(1, "rgba(0,136,187,0.12)");
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.closePath();
+    ctx.fillStyle = rg; ctx.fill();
+    ctx.strokeStyle = VPUR; ctx.lineWidth = 2; ctx.stroke();
+
+    pts.forEach(([px, py], i) => {
+      ctx.beginPath(); ctx.arc(px, py, 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = dotC[i]; ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff"; ctx.fill();
+    });
+
+    angles.forEach((a, i) => {
+      const ox = CX + R * Math.cos(rad(a)) + lOff[i][0];
+      const oy = CY + R * Math.sin(rad(a)) + lOff[i][1];
+      ctx.textAlign = anchors[i];
+      ctx.font = `700 8.5px ${MONO}`;
+      ctx.fillStyle = dotC[i];
+      ctx.fillText(labels[i], ox, oy);
+    });
+
+    // 3フェーズ詳細
+    ctx.textAlign = "left"; ctx.font = `700 9px ${MONO}`; ctx.fillStyle = SUB;
+    ctx.fillText("// 3フェーズ詳細", 18, 456);
+
+    const phases = [
+      ["サウナ", `${d.saunaTemp !== null ? d.saunaTemp + "℃" : "—℃"} · ${d.saunaMin !== null ? "約" + d.saunaMin + "分" : "—"} · 交感神経刺激`, d.maxBpm !== null ? `${d.maxBpm} bpm` : "—", "rgba(200,80,40,0.09)", "rgba(200,80,40,0.3)", "#c85028"],
+      ["水風呂", `${d.waterTemp !== null ? d.waterTemp + "℃" : "—℃"} · ${d.waterMin !== null ? "約" + d.waterMin + "分" : "—"} · 自律神経スイッチ`, "▼ 急降下", "rgba(0,136,187,0.08)", "rgba(0,136,187,0.28)", "#0088bb"],
+      [d.restType, `${d.restTemp !== null ? d.restTemp + "℃" : "—℃"} · ${d.restMin !== null ? "約" + d.restMin + "分" : "—"} · 副交感神経優位`, d.minBpm !== null ? `${d.minBpm} bpm` : "—", "rgba(108,63,191,0.08)", "rgba(108,63,191,0.28)", VPUR]
+    ];
+    phases.forEach(([nm, dt, bp, bgc, bdc, lc], i) => {
+      const py = 466 + i * 54;
+      rr(ctx, 16, py, 358, 47, 10);
+      ctx.fillStyle = bgc; ctx.fill();
+      ctx.strokeStyle = bdc; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = lc; rr(ctx, 16, py, 4, 47, 2); ctx.fill();
+      ctx.textAlign = "left"; ctx.font = `700 13px ${FONT}`; ctx.fillStyle = BODY;
+      ctx.fillText(nm, 30, py + 21);
+      ctx.font = `500 8.5px ${MONO}`; ctx.fillStyle = SUB;
+      ctx.fillText(dt, 30, py + 37);
+      ctx.textAlign = "right"; ctx.font = `700 15px ${MONO}`; ctx.fillStyle = lc;
+      ctx.fillText(bp, 362, py + 29);
+    });
+
+    // タイル
+    const tiles = [
+      [VPUR, amp !== null ? `${amp}bpm` : "—", "心拍振幅"],
+      [VCYA, `${d.gymMaxBpm > 0 ? d.gymMaxBpm : (d.maxBpm ?? "—")}bpm`, d.gymMaxBpm > 0 ? "事前トレ最大" : "サウナ最大"],
+      [VGRN, "EAA×HSP", "回復・代謝"]
+    ];
+    tiles.forEach(([col, val, desc], i) => {
+      const tx = 16 + i * 122;
+      rr(ctx, tx, 638, 114, 68, 10);
+      ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.strokeStyle = DB; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = col; ctx.fillRect(tx + 12, 638, 90, 2.5);
+      ctx.textAlign = "center";
+      ctx.font = `700 ${i === 2 ? 13 : 16}px ${MONO}`; ctx.fillStyle = col;
+      ctx.fillText(val, tx + 57, 673);
+      ctx.font = `500 9px ${FONT}`; ctx.fillStyle = SUB;
+      ctx.fillText(desc, tx + 57, 692);
+    });
+
+    // 水分補給
+    const hydItems = [[d.eaa, "EAA"], [d.ionWater, "イオンW"], [d.mineral, "ミネラルW"]].filter(([v]) => v > 0);
+    const hydTotal = d.hydTotal > 0 ? d.hydTotal : hydItems.reduce((a, [v]) => a + v, 0);
+    if (hydTotal > 0) {
+      rr(ctx, 16, 718, 358, 78, 11);
+      ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.strokeStyle = "rgba(0,170,110,0.3)"; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.textAlign = "left"; ctx.font = `700 8.5px ${MONO}`; ctx.fillStyle = VGRN;
+      ctx.fillText(`// 水分補給ログ · 計 ${hydTotal}ml`, 28, 735);
+      if (hydItems.length > 0) {
+        const tw = (334 - (hydItems.length - 1) * 8) / hydItems.length;
+        hydItems.forEach(([v, nm], i) => {
+          const ix = 28 + i * (tw + 8);
+          rr(ctx, ix, 743, tw, 44, 8);
+          ctx.fillStyle = "rgba(0,170,110,0.06)"; ctx.fill();
+          ctx.strokeStyle = "rgba(0,170,110,0.2)"; ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.font = `600 8px ${FONT}`; ctx.fillStyle = SUB;
+          ctx.fillText(nm, ix + tw / 2, 761);
+          ctx.font = `700 11px ${MONO}`; ctx.fillStyle = VGRN;
+          ctx.fillText(`${v}ml`, ix + tw / 2, 778);
+        });
+      }
+    }
+
+    // フッター
+    const fg = ctx.createLinearGradient(0, 808, 390, 844);
+    fg.addColorStop(0, "#2a1a5e"); fg.addColorStop(1, "#3d2880");
+    ctx.fillStyle = fg; ctx.fillRect(0, 808, 390, 36);
+    ctx.textAlign = "center"; ctx.font = `600 9px ${MONO}`;
+    ctx.fillStyle = "rgba(210,180,255,0.85)";
+    ctx.fillText(`${d.facility} · SAUNA ANALYTICS`, 195, 830);
+  }
+
+  function renderToPng(d, chart) {
+    const scale = 3;
+    const canvas = document.createElement("canvas");
+    canvas.width = 390 * scale;
+    canvas.height = 844 * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+    if (chart === "parabola") drawParabolaCard(ctx, d);
+    else drawRadarCard(ctx, d);
+    return new Promise((resolve) => {
+      const dataUrl = canvas.toDataURL("image/png");
+      canvas.toBlob((blob) => resolve({ dataUrl, blob }), "image/png");
+    });
+  }
+
+  /* ── 状態とUIバインド ────────────────────────────────────────────── */
+  const $ = (id) => document.getElementById(id);
+  let currentChart = "parabola";
+  let currentData = null;
+  let currentPng = null; // {dataUrl, blob, filename}
+
+  function setStatus(text, isWarn = false) {
+    const el = $("statusMsg");
+    el.textContent = text;
+    el.className = "msg" + (isWarn ? " warnmsg" : "");
+    el.style.display = text ? "block" : "none";
+  }
+
+  function fillForm(d) {
+    $("fFacility").value = d.facility || "";
+    $("fLocation").value = d.location || "";
+    $("fDate").value = d.date || "";
+    $("fTime").value = d.time || "";
+    $("fSet").value = d.setLabel || "";
+    $("fRestType").value = d.restType || "外気浴";
+    $("fTotonoi").value = d.totonoiScore ?? "";
+    $("fLabel").value = d.excellentLabel || "";
+    $("fSafety").value = d.safetyScore ?? "";
+    $("fHeat").value = d.heatstrokeRaw ?? "";
+    $("fHeatMode").value = d.heatstrokeMode || "safe";
+    $("fSelf").value = d.selfScore ?? "";
+    $("fMaxBpm").value = d.maxBpm ?? "";
+    $("fMinBpm").value = d.minBpm ?? "";
+    $("fSaunaTemp").value = d.saunaTemp ?? "";
+    $("fSaunaMin").value = d.saunaMin ?? "";
+    $("fWaterTemp").value = d.waterTemp ?? "";
+    $("fWaterMin").value = d.waterMin ?? "";
+    $("fRestTemp").value = d.restTemp ?? "";
+    $("fRestMin").value = d.restMin ?? "";
+    $("fEaa").value = d.eaa || 0;
+    $("fIon").value = d.ionWater || 0;
+    $("fMineral").value = d.mineral || 0;
+    $("fGymMax").value = d.gymMaxBpm || 0;
+    $("fAdvice").value = d.nextAdvice || "";
+  }
+
+  function readForm() {
+    const eaa = parseFloat($("fEaa").value) || 0;
+    const ionWater = parseFloat($("fIon").value) || 0;
+    const mineral = parseFloat($("fMineral").value) || 0;
+    return {
+      facility: $("fFacility").value.trim() || "サウナ施設",
+      location: $("fLocation").value.trim(),
+      date: $("fDate").value.trim(),
+      time: $("fTime").value.trim(),
+      setLabel: $("fSet").value.trim(),
+      restType: $("fRestType").value,
+      totonoiScore: toNumOrNull($("fTotonoi").value),
+      excellentLabel: $("fLabel").value.trim() || "ANALYZED",
+      safetyScore: toNumOrNull($("fSafety").value),
+      heatstrokeRaw: toNumOrNull($("fHeat").value),
+      heatstrokeMode: $("fHeatMode").value,
+      selfScore: toNumOrNull($("fSelf").value),
+      maxBpm: toNumOrNull($("fMaxBpm").value),
+      minBpm: toNumOrNull($("fMinBpm").value),
+      saunaTemp: toNumOrNull($("fSaunaTemp").value),
+      saunaMin: toNumOrNull($("fSaunaMin").value),
+      waterTemp: toNumOrNull($("fWaterTemp").value),
+      waterMin: toNumOrNull($("fWaterMin").value),
+      restTemp: toNumOrNull($("fRestTemp").value),
+      restMin: toNumOrNull($("fRestMin").value),
+      eaa,
+      ionWater,
+      mineral,
+      hydTotal: eaa + ionWater + mineral,
+      gymMaxBpm: parseFloat($("fGymMax").value) || 0,
+      nextAdvice: $("fAdvice").value.trim(),
+      hrSeries: currentData ? currentData.hrSeries : []
+    };
+  }
+
+  async function drawAndShow(d) {
+    const { dataUrl, blob } = await renderToPng(d, currentChart);
+    const filename = `${safeFilename(d.facility)}_${currentChart}_${safeFilename(d.date || "report")}.png`;
+    currentPng = { dataUrl, blob, filename };
+    $("previewImg").src = dataUrl;
+    $("previewImg").style.display = "block";
+    $("placeholder").style.display = "none";
+    $("saveArea").style.display = "flex";
+    $("editPanel").style.display = "block";
+    $("arrayInfo").textContent = d.hrSeries.length >= 3 ? `TCX配列: ${d.hrSeries.length}点` : "波形: イメージ";
+  }
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentChart = btn.dataset.chart;
+      if (currentData) {
+        await drawAndShow(currentData);
+        setStatus("");
+      }
+    });
+  });
+
+  $("btnGenerate").addEventListener("click", async () => {
+    const raw = $("inputText").value;
+    $("errBox").style.display = "none";
+    $("warnBox").style.display = "none";
+    setStatus("");
+    if (!raw.trim()) {
+      $("errBox").textContent = "サ活レポートのテキストを貼り付けてください。";
+      $("errBox").style.display = "block";
+      return;
+    }
+    try {
+      const parsed = parseReport(raw);
+      currentData = parsed;
+      fillForm(parsed);
+      await drawAndShow(parsed);
+      if (parsed.warnings.length > 0) {
+        $("warnBox").textContent = "自動取得できなかった項目（③の欄で手入力できます）: " + parsed.warnings.join(" / ");
+        $("warnBox").style.display = "block";
+      }
+    } catch (e) {
+      $("errBox").textContent = e.message;
+      $("errBox").style.display = "block";
+    }
+  });
+
+  $("btnApplyEdit").addEventListener("click", async () => {
+    if (!currentData) return;
+    currentData = readForm();
+    await drawAndShow(currentData);
+    $("warnBox").style.display = "none";
+    setStatus("修正を画像に反映しました。確認して保存してください。");
+  });
+
+  $("btnDownload").addEventListener("click", () => {
+    if (!currentPng || !currentPng.blob) return;
+    const url = URL.createObjectURL(currentPng.blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = currentPng.filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setStatus("PNGを保存しました。iPhoneで反応しない場合は上の画像を長押し保存してください。");
+  });
+
+  $("btnShare").addEventListener("click", async () => {
+    if (!currentPng || !currentPng.blob) return;
+    try {
+      const file = new File([currentPng.blob], currentPng.filename, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: "サ活レポート", files: [file] });
+        setStatus("共有シートを開きました。");
+      } else {
+        setStatus("このブラウザはファイル共有非対応です。上の画像を長押し保存してください。", true);
+      }
+    } catch (e) {
+      if (e.name !== "AbortError") setStatus("共有エラー: " + e.message, true);
+    }
+  });
+
+  $("btnCopy").addEventListener("click", async () => {
+    if (!currentPng || !currentPng.blob) return;
+    try {
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": currentPng.blob })]);
+        setStatus("PNG画像をクリップボードにコピーしました。");
+      } else {
+        setStatus("このブラウザは画像コピー非対応です。上の画像を長押しコピーしてください。", true);
+      }
+    } catch (e) {
+      setStatus("コピーできませんでした: " + e.message, true);
+    }
+  });
+
+  $("btnOpen").addEventListener("click", () => {
+    if (!currentPng || !currentPng.blob) return;
+    const url = URL.createObjectURL(currentPng.blob);
+    const win = window.open(url, "_blank");
+    if (!win) {
+      setStatus("ポップアップがブロックされました。上の画像を長押し保存してください。", true);
+    } else {
+      setStatus("別タブで開きました。長押しまたは右クリックで保存できます。");
+    }
+  });
+
+  $("btnClear").addEventListener("click", () => {
+    $("inputText").value = "";
+    $("errBox").style.display = "none";
+    $("warnBox").style.display = "none";
+    setStatus("");
+  });
+
+  $("btnSample").addEventListener("click", () => {
+    $("inputText").value = [
+      "| 事前のトレーニング成果と水分補給ルーティンを加味して再構築したサンプルレポートです。",
+      'title "心拍数推移グラフ (2026/12/31 08:30 - 08:50 JST / 3セット目)"',
+      'x-axis "経過時間 (分)" [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]',
+      'y-axis "心拍数 (bpm)" 68 --> 156',
+      "line [86, 98, 114, 132, 149, 156, 118, 88, 76, 70, 68]",
+      "🧖‍♂️ サ活レポート：神徳温泉・旭区 🧖‍♂️",
+      "📅 訪問日時：2026年12月31日 08:30〜08:50（対象：3セット目）",
+      "📍 施設環境：サウナ室 90℃ / 水風呂 15℃ / 外気浴 外気温 12℃",
+      "━━━━━━━━━━━━━━━━━━━━",
+      "💧 ととのい指数 💧",
+      "🎯 94 pt / 100 [ EXCELLENT ]",
+      "🔥 熱中症安全度： 92 pt （十分な補給により良好）",
+      "🛡️ 安全サ活度： 95 pt （安定した回復曲線）",
+      "❤️ 最大/最小心拍数： 156 / 68 bpm",
+      "⭐ ととのい自己評価： ★★★★☆ 4.0/5",
+      "━━━━━━━━━━━━━━━━━━━━",
+      "【📊 サ活分析レポート】",
+      "  * グラフフェーズごとの心拍数推移と自律神経の分析",
+      "    ・サウナフェーズ（約10分間）：穏やかに上昇しピーク156bpm。",
+      "    ・水風呂フェーズ（約1分間）：素早くクールダウン。",
+      "    ・外気浴フェーズ（約7分間）：最小68bpmまでしっかり低下。",
+      "  * データからの総評",
+      "    心拍振幅88bpmと理想的な起伏で深いリラックスに到達。",
+      "✂️ --- SNS投稿時はここから下をカット --- ✂️",
+      "【🔒 パーソナル分析（個人データ＆事前ワークアウト分析）】",
+      "  * 熱中症安全度と安全サ活度の根拠（水分補給の完全網羅）",
+      "    EAA 700ml / イオンウォーター 500ml / ミネラルウォーター 500ml（計1700ml）",
+      "  * 限界心拍数と事前ワークアウトからの考察",
+      "    事前トレ最大心拍数：162 bpm"
+    ].join("\n");
+  });
+})();
+</script>
+</body>
+</html>
